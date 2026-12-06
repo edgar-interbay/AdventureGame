@@ -185,6 +185,35 @@ public class GrueCommandTests
 	}
 
 	[Fact]
+	public void Lever_FullPathFromEntranceToWorkshopAndBack()
+	{
+		string output = Play(
+			"GO EAST", "TAKE LAMP", "USE LAMP", "GO NORTH", "TAKE IRON KEY", "GO SOUTH", "OPEN IRON DOOR",
+			"GO EAST", "GO NORTH", "INTERACT LEVER", "LOOK", "GO NORTH", "GO SOUTH", "INTERACT LEVER", "QUIT");
+
+		Assert.Contains("There is no exit NORTH from Storage.", output);
+		Assert.Contains("Mechanism: Lever (inactive)", output);
+		Assert.Contains("You pull the Lever. A new passage opens to the NORTH.", output);
+		Assert.Contains("Mechanism: Lever (activated)", output);
+		Assert.Contains("You move NORTH to Workshop.", output);
+		Assert.Contains("You move SOUTH to Storage.", output);
+		Assert.Contains("The Lever has already opened the passage.", output);
+		Assert.DoesNotContain("A Grue devours you.", output);
+	}
+
+	[Fact]
+	public void InteractInUnlitArchive_IsInterruptedByGrue_AndMalformedIsSafe()
+	{
+		string fatal = Play("GO EAST", "GO NORTH", "INTERACT LEVER", "QUIT");
+		Assert.Contains("A Grue devours you.", fatal);
+		Assert.DoesNotContain("You cannot interact with LEVER here.", fatal);
+
+		string malformed = Play("GO EAST", "GO NORTH", "INTERACT", "GO SOUTH", "QUIT");
+		Assert.Contains("Use INTERACT followed by an object name.", malformed);
+		Assert.DoesNotContain("A Grue devours you.", malformed);
+	}
+
+	[Fact]
 	public void UnknownVerbInDarkness_IsRejectedAndRetreatStillWorks()
 	{
 		string output = Play("GO EAST", "GO NORTH", "FLY NORTH", "GO SOUTH", "QUIT");
