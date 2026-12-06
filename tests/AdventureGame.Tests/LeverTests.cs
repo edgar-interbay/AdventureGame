@@ -10,7 +10,7 @@ public class LeverTests
 		Room storage = new Room("Storage", "A lit storeroom.");
 		Room workshop = new Room("Workshop", "A lit workshop.");
 		Lever lever = new Lever("Lever", storage, workshop, NORTH);
-		storage.PlaceLever(lever);
+		storage.PlaceInteractable(lever);
 		return (storage, workshop, lever, new Player(storage));
 	}
 
@@ -52,7 +52,7 @@ public class LeverTests
 		Assert.Equal(SOUTH, player.ReturnDirection);
 		Assert.True(player.TryMove(SOUTH, out _));
 		Assert.Same(storage, player.CurrentRoom);
-		Assert.Same(lever, Assert.Single(storage.Levers));
+		Assert.Same(lever, Assert.Single(storage.Interactables));
 	}
 
 	[Fact]
@@ -68,11 +68,11 @@ public class LeverTests
 	}
 
 	[Fact]
-	public void PlaceLever_RejectsDuplicateNames_AndLeversStayOutOfItems()
+	public void PlaceInteractable_RejectsDuplicateNames_AndLeversStayOutOfItems()
 	{
 		var (storage, workshop, _, _) = CreateScenario();
 
-		Assert.Throws<InvalidOperationException>(() => storage.PlaceLever(new Lever("LEVER", storage, workshop, EAST)));
+		Assert.Throws<InvalidOperationException>(() => storage.PlaceInteractable(new Lever("LEVER", storage, workshop, EAST)));
 		Assert.Empty(storage.Items);
 		Assert.False(new Player(storage).TryTake("Lever", out _));
 	}

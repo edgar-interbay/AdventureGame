@@ -40,7 +40,7 @@ public class Program
 		gallery.AttachDoor(EAST, ironDoor);
 
 		Lever lever = new Lever("Lever", storage, workshop, NORTH);
-		storage.PlaceLever(lever);
+		storage.PlaceInteractable(lever);
 
 		Goblin goblin = new Goblin("Goblin", EAST);
 		workshop.PlaceGoblin(goblin);
@@ -49,6 +49,12 @@ public class Program
 		Potion potion = new Potion("Potion", "A small vial of restorative medicine.");
 		storage.PlaceItem(weapon);
 		workshop.PlaceItem(potion);
+
+		Item chestKey = new Item("Chest Key", "A small brass key with a carved handle.");
+		Item treasure = new Item("Treasure", "An ornate golden relic worth the journey.");
+		TreasureChest chest = new TreasureChest("Treasure Chest", chestKey, treasure);
+		innerHall.PlaceItem(chestKey);
+		innerHall.PlaceChest(chest);
 
 		Player player = new Player(entrance);
 
@@ -64,7 +70,7 @@ public class Program
 			new InteractCommand()
 		};
 
-		Console.WriteLine("Adventure Game — Specialized Item Use");
+		Console.WriteLine("Adventure Game — Treasure and Victory");
 		Console.WriteLine($"Commands: {GO} <direction>, {LOOK}, {TAKE} <item name>, " +
 			$"{DROP} <item name>, {USE} <item name>, {OPEN} <object name>, " +
 			$"{INTERACT} <object name>, {INVENTORY}, {QUIT}.");
@@ -141,6 +147,12 @@ public class Program
 
 			if (player.IsDefeated)
 			{
+				break;
+			}
+
+			if (player.Carries(treasure))
+			{
+				Console.WriteLine("You recovered the Treasure. Victory!");
 				break;
 			}
 		}
@@ -223,15 +235,20 @@ public class Program
 			}
 		}
 
-		foreach (Lever lever in room.Levers)
+		foreach (IInteractable interactable in room.Interactables)
 		{
-			string state = lever.IsActivated ? "activated" : "inactive";
-			Console.WriteLine($"  Mechanism: {lever.Name} ({state})");
+			Console.WriteLine($"  Mechanism: {interactable.Name} ({interactable.Status})");
 		}
 
 		foreach (Goblin goblin in room.Goblins)
 		{
 			Console.WriteLine($"  Creature: {goblin.Name}");
+		}
+
+		if (room.Chest is TreasureChest chest)
+		{
+			string state = chest.IsOpen ? "open" : chest.IsLocked ? "locked" : "closed";
+			Console.WriteLine($"  Container: {chest.Name} ({state})");
 		}
 	}
 }

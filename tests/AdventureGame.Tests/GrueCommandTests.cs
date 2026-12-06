@@ -278,6 +278,55 @@ public class GrueCommandTests
 		Assert.DoesNotContain("A Grue devours you.", malformed);
 	}
 
+	private static readonly string[] ToInnerHall =
+	{
+		"GO EAST", "TAKE LAMP", "USE LAMP", "GO NORTH", "TAKE IRON KEY", "GO SOUTH", "OPEN IRON DOOR", "GO EAST",
+		"TAKE WEAPON", "INTERACT LEVER", "GO NORTH", "GO EAST", "TAKE POTION", "USE POTION",
+		"USE WEAPON ON GOBLIN", "GO EAST"
+	};
+
+	[Fact]
+	public void Victory_FullWinningRouteEndsOnlyWhenTreasureIsTaken()
+	{
+		string[] finish =
+		{
+			"OPEN TREASURE CHEST", "TAKE TREASURE", "TAKE CHEST KEY", "OPEN TREASURE CHEST", "LOOK",
+			"TAKE TREASURE", "QUIT"
+		};
+
+		string output = Play(ToInnerHall.Concat(finish).ToArray());
+
+		Assert.Contains("Container: Treasure Chest (locked)", output);
+		Assert.Contains("The Treasure Chest is locked. You need its key.", output);
+		Assert.Contains("There is no TREASURE in Inner Hall.", output);
+		Assert.Contains("You unlock and open the Treasure Chest. The Treasure is now in Inner Hall.", output);
+		Assert.Contains("Container: Treasure Chest (open)", output);
+		Assert.Contains("You take the Treasure.", output);
+		Assert.Contains("You recovered the Treasure. Victory!", output);
+		Assert.DoesNotContain("You leave the dungeon.", output);
+		Assert.DoesNotContain("A Grue devours you.", output);
+	}
+
+	[Fact]
+	public void Victory_OpeningTheChestAloneDoesNotEndTheGame()
+	{
+		string[] finish = { "TAKE CHEST KEY", "OPEN TREASURE CHEST", "QUIT" };
+
+		string output = Play(ToInnerHall.Concat(finish).ToArray());
+
+		Assert.DoesNotContain("Victory!", output);
+		Assert.Contains("You leave the dungeon.", output);
+	}
+
+	[Fact]
+	public void OpenChestInDarkness_IsInterruptedByTheGrue()
+	{
+		string output = Play("GO EAST", "GO NORTH", "OPEN TREASURE CHEST", "QUIT");
+
+		Assert.Contains("A Grue devours you.", output);
+		Assert.DoesNotContain("Victory!", output);
+	}
+
 	[Fact]
 	public void UnknownVerbInDarkness_IsRejectedAndRetreatStillWorks()
 	{
