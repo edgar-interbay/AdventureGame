@@ -121,7 +121,7 @@ public class GrueCommandTests
 		Assert.DoesNotContain("You leave the dungeon.", absent);
 
 		string malformed = Play("GO EAST", "GO NORTH", "USE", "GO SOUTH", "QUIT");
-		Assert.Contains("Use USE followed by an item name.", malformed);
+		Assert.Contains("Use USE <object> [ON <target>].", malformed);
 		Assert.Contains("You move SOUTH to Gallery.", malformed);
 		Assert.DoesNotContain("A Grue devours you.", malformed);
 		Assert.Contains("You leave the dungeon.", malformed);
@@ -241,6 +241,41 @@ public class GrueCommandTests
 		Assert.DoesNotContain("Wounded", output);
 		Assert.DoesNotContain("defeated", output);
 		Assert.Contains("You leave the dungeon.", output);
+	}
+
+	[Fact]
+	public void Items_WoundPotionWeaponAndPassTheGoblin()
+	{
+		string[] toStorage =
+		{
+			"GO EAST", "TAKE LAMP", "USE LAMP", "GO NORTH", "TAKE IRON KEY", "GO SOUTH", "OPEN IRON DOOR", "GO EAST"
+		};
+		string[] rest =
+		{
+			"TAKE WEAPON", "INTERACT LEVER", "GO NORTH", "GO EAST", "TAKE POTION", "USE POTION",
+			"USE WEAPON ON GOBLIN", "GO EAST", "QUIT"
+		};
+
+		string output = Play(toStorage.Concat(rest).ToArray());
+
+		Assert.Contains("You take the Weapon.", output);
+		Assert.Contains("You are Wounded.", output);
+		Assert.Contains("You drink the Potion and recover. You are Healthy.", output);
+		Assert.Contains("You strike the Goblin with the Weapon. The Goblin is defeated.", output);
+		Assert.Contains("You move EAST to Inner Hall.", output);
+		Assert.DoesNotContain("attacks again", output);
+		Assert.Contains("You leave the dungeon.", output);
+	}
+
+	[Fact]
+	public void TargetedUseInDarkness_IsFatalButMalformedUseIsSafe()
+	{
+		string targeted = Play("GO EAST", "TAKE LAMP", "GO NORTH", "USE LAMP ON GOBLIN", "QUIT");
+		Assert.Contains("A Grue devours you.", targeted);
+
+		string malformed = Play("GO EAST", "GO NORTH", "USE WEAPON ON", "GO SOUTH", "QUIT");
+		Assert.Contains("Use USE <object> [ON <target>].", malformed);
+		Assert.DoesNotContain("A Grue devours you.", malformed);
 	}
 
 	[Fact]
