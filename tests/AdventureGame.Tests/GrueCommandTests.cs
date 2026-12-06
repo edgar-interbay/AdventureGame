@@ -213,6 +213,36 @@ public class GrueCommandTests
 		Assert.DoesNotContain("A Grue devours you.", malformed);
 	}
 
+	private static readonly string[] ToWorkshop =
+	{
+		"GO EAST", "TAKE LAMP", "USE LAMP", "GO NORTH", "TAKE IRON KEY", "GO SOUTH", "OPEN IRON DOOR",
+		"GO EAST", "INTERACT LEVER", "GO NORTH"
+	};
+
+	[Fact]
+	public void Goblin_FirstAttemptWoundsAndSecondEndsTheGame()
+	{
+		string output = Play(ToWorkshop.Concat(new[] { "LOOK", "GO EAST", "GO SOUTH", "GO NORTH", "GO EAST", "QUIT" }).ToArray());
+
+		Assert.Contains("Creature: Goblin", output);
+		Assert.Contains("The Goblin blocks your path and strikes you. You are Wounded.", output);
+		Assert.Contains("You remain in Workshop.", output);
+		Assert.Contains("You move SOUTH to Storage.", output);
+		Assert.Contains("The Goblin attacks again. You have been defeated.", output);
+		Assert.DoesNotContain("A Grue devours you.", output);
+		Assert.DoesNotContain("You leave the dungeon.", output);
+	}
+
+	[Fact]
+	public void Goblin_EnteringWorkshopAndLookingDoNotAttack()
+	{
+		string output = Play(ToWorkshop.Concat(new[] { "LOOK", "INVENTORY", "QUIT" }).ToArray());
+
+		Assert.DoesNotContain("Wounded", output);
+		Assert.DoesNotContain("defeated", output);
+		Assert.Contains("You leave the dungeon.", output);
+	}
+
 	[Fact]
 	public void UnknownVerbInDarkness_IsRejectedAndRetreatStillWorks()
 	{
