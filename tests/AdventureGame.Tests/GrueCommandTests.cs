@@ -96,7 +96,7 @@ public class GrueCommandTests
 		int drop = take.IndexOf("You drop the Lamp.", StringComparison.Ordinal);
 		Assert.True(drop >= 0);
 		string afterDrop = take.Substring(drop);
-		Assert.Contains("Items: Brass Token, Lamp", afterDrop);
+		Assert.Contains("Items: Brass Token, Iron Key, Lamp", afterDrop);
 		Assert.Contains("You take the Lamp.", afterDrop);
 		Assert.DoesNotContain("The room falls dark.", afterDrop);
 		Assert.DoesNotContain("A Grue devours you.", afterDrop);
@@ -152,6 +152,36 @@ public class GrueCommandTests
 		Assert.DoesNotContain("The room falls dark.", output);
 		Assert.DoesNotContain("A Grue devours you.", output);
 		Assert.Contains("You leave the dungeon.", output);
+	}
+
+	[Fact]
+	public void DoorAndKey_FullPathFromEntranceToStorage()
+	{
+		string output = Play(
+			"GO EAST", "GO EAST", "OPEN IRON DOOR", "TAKE LAMP", "USE LAMP", "GO NORTH",
+			"TAKE IRON KEY", "GO SOUTH", "OPEN IRON DOOR", "INVENTORY", "GO EAST", "GO WEST", "OPEN IRON DOOR", "QUIT");
+
+		Assert.Contains("The Iron Door is closed. You cannot pass.", output);
+		Assert.Contains("The Iron Door is locked. You need its key.", output);
+		Assert.Contains("You take the Iron Key.", output);
+		Assert.Contains("You unlock and open the Iron Door.", output);
+		Assert.Contains("You move EAST to Storage.", output);
+		Assert.Contains("The Iron Door is already open.", output);
+		Assert.Contains("  - Iron Key:", output);
+		Assert.DoesNotContain("A Grue devours you.", output);
+		Assert.Contains("You leave the dungeon.", output);
+	}
+
+	[Fact]
+	public void OpenInUnlitArchive_IsInterruptedByGrueBeforeDoorLookup()
+	{
+		string output = Play("GO EAST", "GO NORTH", "OPEN IRON DOOR", "QUIT");
+		Assert.Contains("A Grue devours you.", output);
+		Assert.DoesNotContain("There is no IRON DOOR to open", output);
+
+		string malformed = Play("GO EAST", "GO NORTH", "OPEN", "GO SOUTH", "QUIT");
+		Assert.Contains("Use OPEN followed by an object name.", malformed);
+		Assert.DoesNotContain("A Grue devours you.", malformed);
 	}
 
 	[Fact]
