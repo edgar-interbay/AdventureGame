@@ -328,6 +328,40 @@ public class GrueCommandTests
 	}
 
 	[Fact]
+	public void DarkArchive_ExitOtherThanTheEntryRouteIsFatalBeforeMovement()
+	{
+		string dark = Play("GO EAST", "GO NORTH", "GO NORTH", "QUIT");
+
+		Assert.Contains("A Grue devours you.", dark);
+		Assert.DoesNotContain("You move NORTH to Cellar.", dark);
+		Assert.DoesNotContain("You leave the dungeon.", dark);
+
+		string lit = Play("GO EAST", "TAKE LAMP", "USE LAMP", "GO NORTH", "GO NORTH", "GO SOUTH", "GO SOUTH", "QUIT");
+
+		Assert.Contains("You move NORTH to Cellar.", lit);
+		Assert.DoesNotContain("A Grue devours you.", lit);
+		Assert.Contains("You leave the dungeon.", lit);
+	}
+
+	[Fact]
+	public void DroppedSwitchedOffLamp_TakeAndUseInUnlitDarknessAreFatal()
+	{
+		string[] setup = { "GO EAST", "TAKE LAMP", "TAKE SPARE LAMP", "USE LAMP", "GO NORTH", "DROP SPARE LAMP", "USE LAMP" };
+
+		string take = Play(setup.Concat(new[] { "TAKE SPARE LAMP", "QUIT" }).ToArray());
+		string afterTake = take.Substring(take.IndexOf("The room falls dark.", StringComparison.Ordinal));
+		Assert.Contains("A Grue devours you.", afterTake);
+		Assert.DoesNotContain("You take", afterTake);
+		Assert.DoesNotContain("You leave the dungeon.", take);
+
+		string use = Play(setup.Concat(new[] { "USE SPARE LAMP", "QUIT" }).ToArray());
+		string afterUse = use.Substring(use.IndexOf("The room falls dark.", StringComparison.Ordinal));
+		Assert.Contains("A Grue devours you.", afterUse);
+		Assert.DoesNotContain("not carrying", afterUse);
+		Assert.DoesNotContain("You leave the dungeon.", use);
+	}
+
+	[Fact]
 	public void UnknownVerbInDarkness_IsRejectedAndRetreatStillWorks()
 	{
 		string output = Play("GO EAST", "GO NORTH", "FLY NORTH", "GO SOUTH", "QUIT");

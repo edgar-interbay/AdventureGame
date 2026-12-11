@@ -119,12 +119,22 @@ public class MapCommand : ICommand
 
 	private static string HorizontalLink(Room west, Room east)
 	{
+		if (!ReferenceEquals(west.GetNeighbor(Room.EAST), east))
+		{
+			return "   ";
+		}
+
 		Door? door = west.GetDoor(Room.EAST);
 		return door is null ? "---" : door.IsOpen ? "-O-" : "=D=";
 	}
 
 	private static string VerticalLink(Room north, Room south)
 	{
+		if (!ReferenceEquals(north.GetNeighbor(Room.SOUTH), south))
+		{
+			return new string(' ', CellWidth);
+		}
+
 		Door? door = north.GetDoor(Room.SOUTH);
 		string mark = door is null ? "|" : door.IsOpen ? "O" : "D";
 		return mark.PadRight(CellWidth);

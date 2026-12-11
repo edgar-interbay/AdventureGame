@@ -22,7 +22,7 @@ dotnet run --project src/AdventureGame
 
 `GO <direction>`, `LOOK`, `TAKE <item>`, `DROP <item>`, `USE <item> [ON <target>]`, `OPEN <object>`, `INTERACT <object>`, `MAP`, `INVENTORY`, `QUIT`. Input is case-insensitive.
 
-`MAP` is the bonus feature. It draws the explored dungeon, marks your room with `@`, and shows doors. Like every other command it is fatal in unlit darkness. The Pantry (south of Gallery) is behind an unlocked Wooden Door: `OPEN WOODEN DOOR` opens it without a key.
+`MAP` is the bonus feature. It draws every room currently connected to your position, marks your room with `@`, and shows doors. Like every other command it is fatal in unlit darkness. The Pantry (south of Gallery) is behind an unlocked Wooden Door: `OPEN WOODEN DOOR` opens it without a key.
 
 ## Winning route
 

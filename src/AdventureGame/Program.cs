@@ -16,6 +16,9 @@ public class Program
 		entrance.Connect(EAST, gallery);
 		gallery.Connect(NORTH, archive);
 
+		Room cellar = new Room("Cellar", "A damp cellar that smells of old stone.");
+		archive.Connect(NORTH, cellar);
+
 		Room storage = new Room("Storage", "A small storeroom with stacked wooden crates.");
 		gallery.Connect(EAST, storage);
 
@@ -37,6 +40,9 @@ public class Program
 
 		Lamp lamp = new Lamp("Lamp", "A sturdy oil lamp with a metal switch.");
 		gallery.PlaceItem(lamp);
+
+		Lamp spareLamp = new Lamp("Spare Lamp", "A smaller backup lamp with a cracked glass.");
+		gallery.PlaceItem(spareLamp);
 
 		Item ironKey = new Item("Iron Key", "A cold iron key with a square bow.");
 		Door ironDoor = new Door("Iron Door", ironKey);

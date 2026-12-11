@@ -1,6 +1,6 @@
 # Requirements Traceability Matrix
 
-Status: IMPLEMENTED means the behavior exists in code. VERIFIED means an automated test (`dotnet test`, 103 passing) covers it. The demo-video checklist items in GDD section 9 are still to be recorded.
+Status: IMPLEMENTED means the behavior exists in code. VERIFIED means an automated test (`dotnet test`, 112 passing) covers it. The demo-video checklist items in GDD section 9 are still to be recorded.
 
 | Requirement | Status | Evidence (component, test) | Notes |
 |---|---|---|---|
@@ -44,7 +44,10 @@ Status: IMPLEMENTED means the behavior exists in code. VERIFIED means an automat
 ## Additions beyond the ten lessons
 
 - **Unlocked closed door (GDD 9.1):** the Pantry south of Gallery is behind a Wooden Door that needs no key. Evidence: `MapAndPantryTests.Pantry_UnlockedClosedDoorBlocksUntilOpenedWithoutAKey`.
-- **MAP bonus command:** `MapCommand` draws the explored dungeon from the current room, marks the player with `@`, and shows door states. It follows the same syntax, Grue and execute path as the other commands. Evidence: `MapAndPantryTests`.
+- **MAP bonus command:** `MapCommand` draws every room connected to the current room, marks the player with `@`, and shows door states. It follows the same syntax, Grue and execute path as the other commands. Evidence: `MapAndPantryTests`.
+
+- **Demo support:** a Cellar north of the Archive gives the dark Archive a second exit (GDD 9.2, "exit other than the entry route"). A Spare Lamp in the Gallery makes the "dropped, switched-off Lamp" cases reachable. Evidence: `GrueCommandTests.DarkArchive_ExitOtherThanTheEntryRouteIsFatalBeforeMovement`, `GrueCommandTests.DroppedSwitchedOffLamp_TakeAndUseInUnlitDarknessAreFatal`.
+- **MAP fix:** links are drawn only between rooms that are really connected. Evidence: `MapAndPantryTests.Map_DoesNotDrawLinksBetweenRoomsThatAreOnlyAdjacentOnTheGrid`.
 
 ## Known gaps
 

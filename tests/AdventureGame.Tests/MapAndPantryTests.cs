@@ -98,6 +98,24 @@ public class MapAndPantryTests
 	}
 
 	[Fact]
+	public void Map_DoesNotDrawLinksBetweenRoomsThatAreOnlyAdjacentOnTheGrid()
+	{
+		Room alpha = new Room("Alpha", "Lit.");
+		Room beta = new Room("Beta", "Lit.");
+		Room gamma = new Room("Gamma", "Lit.");
+		Room delta = new Room("Delta", "Lit.");
+		alpha.Connect(EAST, beta);
+		alpha.Connect(NORTH, gamma);
+		beta.Connect(NORTH, delta);
+
+		string map = MapCommand.Render(alpha);
+		string topRow = map.Split(Environment.NewLine).First(line => line.Contains("[Gamma]"));
+
+		Assert.Contains("[Delta]", topRow);
+		Assert.DoesNotContain("-", topRow);
+	}
+
+	[Fact]
 	public void Pantry_UnlockedClosedDoorBlocksUntilOpenedWithoutAKey()
 	{
 		string output = Play("GO EAST", "GO SOUTH", "OPEN WOODEN DOOR", "GO SOUTH", "GO NORTH", "GO SOUTH", "INVENTORY", "QUIT");
